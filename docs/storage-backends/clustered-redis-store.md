@@ -43,7 +43,8 @@ Session.configure do |config|
 
   # Use clustered store
   config.store = Session::ClusteredRedisStore(UserSession).new(
-    client: Redis.new(host: "redis.example.com")
+    client: Redis.new(host: "redis.example.com"),
+    config: config.cluster
   )
 end
 ```
@@ -55,7 +56,7 @@ end
 Sessions are cached locally to reduce Redis roundtrips:
 
 ```crystal
-store = Session::ClusteredRedisStore(UserSession).new(client: Redis.new)
+store = Session::ClusteredRedisStore(UserSession).new(client: Redis.new, config: Session.config.cluster)
 
 # First access - fetches from Redis, caches locally
 session = store[session_id]
@@ -111,7 +112,7 @@ def initialize(
 ### Store Operations
 
 ```crystal
-store = Session::ClusteredRedisStore(UserSession).new(client: redis)
+store = Session::ClusteredRedisStore(UserSession).new(client: redis, config: Session.config.cluster)
 
 # Get session (checks cache first)
 session = store[session_id]      # Raises if not found
@@ -214,7 +215,8 @@ Session.configure do |config|
       host: ENV["REDIS_HOST"],
       port: ENV["REDIS_PORT"].to_i,
       password: ENV["REDIS_PASSWORD"]?
-    )
+    ),
+    config: config.cluster
   )
 end
 ```
@@ -232,7 +234,8 @@ Session.configure do |config|
   config.cluster.local_cache_ttl = 10.seconds
 
   config.store = Session::ClusteredRedisStore(UserSession).new(
-    client: Redis.new
+    client: Redis.new,
+    config: config.cluster
   )
 end
 ```
@@ -253,7 +256,8 @@ Session.configure do |config|
   config.compression_threshold = 256
 
   config.store = Session::ClusteredRedisStore(UserSession).new(
-    client: Redis.new(host: "redis-cluster.internal")
+    client: Redis.new(host: "redis-cluster.internal"),
+    config: config.cluster
   )
 end
 ```

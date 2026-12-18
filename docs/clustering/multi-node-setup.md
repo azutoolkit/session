@@ -152,7 +152,8 @@ Session.configure do |config|
   redis = Redis.new(url: redis_url)
 
   config.store = Session::ClusteredRedisStore(UserSession).new(
-    client: redis
+    client: redis,
+    config: config.cluster
   )
 end
 ```
@@ -336,11 +337,11 @@ end
 4. **Verify Pub/Sub** is working:
 
 ```bash
-# In one terminal
-redis-cli SUBSCRIBE session:cluster:invalidate
+# In one terminal (the channel is config.cluster.channel: "$APP_NAME:session:invalidate" above)
+redis-cli SUBSCRIBE "$APP_NAME:session:invalidate"
 
 # In another terminal
-redis-cli PUBLISH session:cluster:invalidate '{"test": true}'
+redis-cli PUBLISH "$APP_NAME:session:invalidate" '{"test": true}'
 ```
 
 ### High Cache Miss Rate
@@ -411,7 +412,7 @@ redis = Redis.new
 
 # Application continues working even if clustering fails
 begin
-  store = Session::ClusteredRedisStore(UserSession).new(client: redis)
+  store = Session::ClusteredRedisStore(UserSession).new(client: redis, config: Session.config.cluster)
 rescue ex
   Log.error { "Failed to initialize clustered store: #{ex.message}" }
   store = Session::RedisStore(UserSession).new(client: redis)

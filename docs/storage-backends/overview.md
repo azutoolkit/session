@@ -80,7 +80,7 @@ config.store = Session::RedisStore(UserSession).new(client: Redis.new)
 Session.use_store(Session::ClusteredRedisStore(UserSession))
 # then inside Session.configure:
 config.cluster.enabled = true
-config.store = Session::ClusteredRedisStore(UserSession).new(client: Redis.new)
+config.store = Session::ClusteredRedisStore(UserSession).new(client: Redis.new, config: config.cluster)
 ```
 
 **Use when:**

@@ -78,7 +78,7 @@ config.cluster.local_cache_max_size = 100_000  # ~100-500 MB
 Access cache statistics programmatically:
 
 ```crystal
-store = Session::ClusteredRedisStore(UserSession).new(client: Redis.new)
+store = Session::ClusteredRedisStore(UserSession).new(client: Redis.new, config: Session.config.cluster)
 
 # Get cache statistics
 stats = store.cache_stats
@@ -121,7 +121,7 @@ The cache is automatically invalidated when:
 ### Manual Cache Operations
 
 ```crystal
-store = Session::ClusteredRedisStore(UserSession).new(client: Redis.new)
+store = Session::ClusteredRedisStore(UserSession).new(client: Redis.new, config: Session.config.cluster)
 
 # Evict a specific session from local cache only
 # (doesn't delete from Redis or broadcast)
