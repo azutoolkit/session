@@ -16,9 +16,9 @@ module Session
   #   config.cluster.node_id = ENV["NODE_ID"]? || UUID.random.to_s
   #
   #   config.store = Session::ClusteredRedisStore(UserSession).new(
-  #     client: Redis.new(host: "redis.example.com")
-  #,
-  #     config: config.cluster   )
+  #     client: Redis.new(host: "redis.example.com"),
+  #     config: config.cluster
+  #   )
   # end
   # ```
   class ClusteredRedisStore(T) < Store(T)
