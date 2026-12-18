@@ -26,6 +26,7 @@ Subclasses must implement:
 | `create` | `: T` | Create and store a new session. Triggers `:started` |
 | `delete` | (no args) | Delete current session, create fresh one. Triggers `:deleted` |
 | `regenerate_id` | `: T` | New ID, preserve data. Triggers `on_regenerated` |
+| `authenticate` | `(& : T -> _) : T` | Yield the session, then `regenerate_id`: the sign-in step |
 | `load_from` | `(HTTP::Cookies) : T?` | Load session from request cookies. Triggers `:loaded` |
 | `set_cookies` | `(HTTP::Cookies, String) : Nil` | Set session cookie on response. Triggers `:client` |
 

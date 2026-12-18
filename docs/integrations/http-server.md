@@ -62,7 +62,7 @@ class MyAppHandler
   include HTTP::Handler
 
   def call(context : HTTP::Server::Context)
-    store = Session.config.store.not_nil!
+    store = Session.session
 
     case context.request.path
     when "/login"
@@ -149,14 +149,14 @@ Session.configure do |config|
   config.store = Session::MemoryStore(UserSession).new
 end
 
-store = Session.config.store.not_nil!
+store = Session.session
 
 # Application handler
 class AppHandler
   include HTTP::Handler
 
   def call(context : HTTP::Server::Context)
-    store = Session.config.store.not_nil!
+    store = Session.session
 
     case {context.request.method, context.request.path}
     when {"GET", "/"}
