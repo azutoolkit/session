@@ -87,7 +87,7 @@ config.store = Session::RedisStore(UserSession).new(client: Redis.new)
 
 # Clustered Redis (high-scale production)
 config.cluster.enabled = true
-config.store = Session::ClusteredRedisStore(UserSession).new(client: Redis.new)
+config.store = Session::ClusteredRedisStore(UserSession).new(client: Redis.new, config: config.cluster)
 ```
 
 ### Security
@@ -159,7 +159,8 @@ Session.configure do |config|
   config.cluster.local_cache_max_size = 10_000
 
   config.store = Session::ClusteredRedisStore(UserSession).new(
-    client: Redis.new(url: ENV["REDIS_URL"])
+    client: Redis.new(url: ENV["REDIS_URL"]),
+    config: config.cluster
   )
 end
 ```

@@ -26,7 +26,8 @@ Session.configure do |config|
   config.cluster.enabled = true
 
   config.store = Session::ClusteredRedisStore(UserSession).new(
-    client: Redis.new
+    client: Redis.new,
+    config: config.cluster
   )
 end
 ```
@@ -48,7 +49,8 @@ Session.configure do |config|
   config.cluster.subscribe_timeout = 10.seconds
 
   config.store = Session::ClusteredRedisStore(UserSession).new(
-    client: Redis.new(host: "redis.example.com", port: 6379)
+    client: Redis.new(host: "redis.example.com", port: 6379),
+    config: config.cluster
   )
 end
 ```
@@ -158,13 +160,14 @@ Memory estimation:
 
 ## Passing Config to ClusteredRedisStore
 
-You can pass configuration directly to the store:
+The store uses only the `config:` it is given. Without it, clustering stays off, whatever `config.cluster` says.
 
 ```crystal
-# Using global config
+# The settings above
 config.store = Session::ClusteredRedisStore(UserSession).new(
-  client: Redis.new
-)  # Uses Session.config.cluster
+  client: Redis.new,
+  config: config.cluster
+)
 
 # Using custom config
 custom_config = Session::ClusterConfig.new(
@@ -202,7 +205,8 @@ Session.configure do |config|
 
   redis_url = ENV["REDIS_URL"]? || "redis://localhost:6379"
   config.store = Session::ClusteredRedisStore(UserSession).new(
-    client: Redis.new(url: redis_url)
+    client: Redis.new(url: redis_url),
+    config: config.cluster
   )
 end
 ```
@@ -221,7 +225,8 @@ Session.configure do |config|
   )
 
   config.store = Session::ClusteredRedisStore(UserSession).new(
-    client: Redis.new
+    client: Redis.new,
+    config: config.cluster
   )
 end
 ```
@@ -234,7 +239,8 @@ Session.configure do |config|
   config.encrypt_redis_data = true  # Encrypt data at rest in Redis
 
   config.store = Session::ClusteredRedisStore(UserSession).new(
-    client: Redis.new
+    client: Redis.new,
+    config: config.cluster
   )
 end
 ```
@@ -248,7 +254,8 @@ Session.configure do |config|
   config.compression_threshold = 512
 
   config.store = Session::ClusteredRedisStore(UserSession).new(
-    client: Redis.new
+    client: Redis.new,
+    config: config.cluster
   )
 end
 ```

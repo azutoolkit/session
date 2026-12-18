@@ -17,7 +17,8 @@ module Session
   #
   #   config.store = Session::ClusteredRedisStore(UserSession).new(
   #     client: Redis.new(host: "redis.example.com")
-  #   )
+  #,
+  #     config: config.cluster   )
   # end
   # ```
   class ClusteredRedisStore(T) < Store(T)

@@ -90,8 +90,12 @@ end
 
 ## Environment-Based Configuration
 
-<!-- skip -->
+`config.store` takes one type: when the store depends on the environment, declare the union.
+
 ```crystal
+alias AppStore = Session::RedisStore(UserSession) | Session::MemoryStore(UserSession)
+Session.use_store(AppStore)
+
 Session.configure do |config|
   # The secret is read from SESSION_SECRET (random per process in development without it)
 

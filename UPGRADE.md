@@ -191,13 +191,13 @@ config.store = Session::MemoryStore(UserSession).new
 # After:
 config.store = Session::RedisStore(UserSession).new(client: Redis.new)
 
-# Clustered Redis Store (unchanged)
-config.store = Session::ClusteredRedisStore(UserSession).new(client: Redis.new)
+# Clustered Redis Store (pass the cluster settings, or clustering stays off)
+config.store = Session::ClusteredRedisStore(UserSession).new(client: Redis.new, config: config.cluster)
 
 # Redis Store with connection pool
 # Before: Session::RedisStore(UserSession).with_pool(config)
-# After (unchanged):
-config.store = Session::RedisStore(UserSession).with_pool(config)
+# After:
+config.store = Session::RedisStore(UserSession).with_pool(Session::ConnectionPoolConfig.new(size: 10))
 ```
 
 ---

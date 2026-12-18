@@ -58,7 +58,7 @@ MyApp.start [
   Azu::Handler::RequestId.new,
   Session::SessionHandler(UserSession).new(Session.session),
   # ... your other handlers
-]
+] of HTTP::Handler
 ```
 
 ## Use it in endpoints
@@ -101,11 +101,13 @@ end
 
 `flash["notice"] = "..."` stores the message for the next request. That request reads it with `context.flash.now["notice"]?`; the request after it no longer sees it. `flash.keep("notice")` carries it over once more, `flash.to_h` returns what a view shows.
 
-Pass them to your page explicitly:
+Azu's template helpers `session` and `flash` read through `Azu.session_adapter` and are empty without one. Install it at boot:
 
 <!-- skip -->
 ```crystal
-HomePage.new(messages: context.flash.to_h)
+Azu.session_adapter = Azu::SessionAdapter.new(
+  flash: ->(context : HTTP::Server::Context) { context.flash.to_h },
+)
 ```
 
 ## Cookies
@@ -128,7 +130,7 @@ Choose the store by how you must revoke sessions. The cookie store keeps the ses
 - `context.session` and `context.flash` are valid inside the request's fiber only. Without a `Session::SessionHandler` before the endpoint, in a `spawn`ed fiber, or in a WebSocket channel after the handler returned, they raise `Session::Web::MissingSession`. A fiber that starts the response (streaming, SSE) is fine: the handler saves the request's session for it. Read what you need before you `spawn`.
 - `Session::Web.accessors` (and `use_store`, which calls it) defines the accessors for the whole program: call it once.
 - Static files that pass through the handler also rotate the flash. Mount the static handler before the session handler.
-- Azu's own `Azu::Helpers::Context#session` and `#flash` read unsigned `_session` and `_flash` cookies, not this shard's: pass the values to your templates as shown above.
+- Azu's template helpers `session` and `flash` read this shard's values only through `Azu.session_adapter` (see [Flash messages](#flash-messages)); without an adapter they are empty.
 
 ## Testing
 
