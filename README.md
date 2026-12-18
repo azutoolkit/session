@@ -330,7 +330,7 @@ end
 
 ## Documentation
 
-Full documentation available at [GitBook](https://azutoolkit.gitbook.io/session) (or see the `docs/` directory).
+Full documentation: [azutoolkit.github.io/azu/docs/session](https://azutoolkit.github.io/azu/docs/session/) (or see the `docs/` directory).
 
 - [Getting Started](docs/getting-started/quick-start.md)
 - [Configuration Guide](docs/configuration/basic.md)

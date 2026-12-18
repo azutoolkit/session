@@ -13,7 +13,7 @@ Add the session shard to your `shard.yml`:
 dependencies:
   session:
     github: azutoolkit/session
-    version: ~> 1.0
+    version: ~> 1.1
 ```
 
 ## Install
