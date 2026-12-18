@@ -116,6 +116,9 @@ jobs:
       - name: Install dependencies
         run: shards install
 
+      - name: The docs pin the version in shard.yml
+        run: crystal run scripts/check_versions.cr
+
       - name: Check the code blocks of the documentation compile
         run: crystal run scripts/check_docs.cr -- README.md UPGRADE.md $(find docs -name '*.md' | sort)
 
