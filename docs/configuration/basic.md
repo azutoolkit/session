@@ -126,7 +126,7 @@ puts config.timeout        # => 1.hour
 puts config.session_key    # => "_session"
 
 # Get configured store
-store = Session.config.store.not_nil!
+store = Session.session
 ```
 
 ## Related

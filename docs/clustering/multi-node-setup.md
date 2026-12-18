@@ -224,7 +224,7 @@ sequenceDiagram
 ```crystal
 # Add a health check endpoint (the `get` macro is your web framework's)
 get "/health" do
-  store = Session.config.store.not_nil!.as(Session::ClusteredRedisStore(UserSession))
+  store = Session.session
 
   health = {
     redis: store.healthy?,
@@ -266,11 +266,7 @@ Signal::INT.trap do
   Log.info { "Shutting down..." }
 
   # Stop the cluster coordinator
-  if store = Session.config.store
-    if clustered = store.as?(Session::ClusteredRedisStore(UserSession))
-      clustered.shutdown
-    end
-  end
+  Session.session.shutdown
 
   exit 0
 end

@@ -53,7 +53,11 @@ store.regenerate_id
 
 Deletes the old session, generates a new session ID (via `reset_identity!`), and stores the session with the new ID. All user data is preserved. Triggers `on_regenerated` with both old and new IDs.
 
-Call this after authentication state changes (login, privilege escalation) to prevent session fixation attacks.
+To sign in, use `authenticate`: it yields the session, then regenerates the ID, so a planted ID is worthless (session fixation):
+
+```crystal
+store.authenticate { |session| session.user_id = 42 }
+```
 
 ## Deleting Sessions
 

@@ -53,7 +53,7 @@ Session.configure do |config|
 end
 
 # Create and use sessions
-store = Session.config.store.not_nil!
+store = Session.session
 session = store.create
 session.username = "alice"
 ```
@@ -172,11 +172,12 @@ end
 ### Store Operations
 
 ```crystal
-store = Session.config.store.not_nil!
+store = Session.session
 
 store.create              # New session
 store.delete              # Destroy session
-store.regenerate_id       # New ID, keep data (post-login security)
+store.authenticate { |s| s.user_id = 42 }  # Sign in: set fields, then a new ID
+store.regenerate_id       # New ID, keep data
 store.valid?              # Check validity
 store.current_session     # Access your typed session data
 store.flash               # One-request flash messages
