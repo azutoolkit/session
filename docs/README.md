@@ -54,7 +54,7 @@ Session.configure do |config|
 end
 
 # Use sessions
-store = Session.config.store.not_nil!
+store = Session.session
 session = store.create
 session.user_id = 12345
 session.username = "alice"

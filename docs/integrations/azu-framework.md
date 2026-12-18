@@ -50,15 +50,15 @@ end
 
 ## Mount the handler
 
-Put the handler before the endpoints, after the handlers that must see every request (request id, logging, error rescue):
+`defaults: true` puts Azu's default handlers (request id, logging, error rescue, security headers) first. Follow the session handler with an inner `Rescuer`, so an endpoint's error is rendered while its session is still loaded:
 
 <!-- skip -->
 ```crystal
-MyApp.start [
-  Azu::Handler::RequestId.new,
+MyApp.start([
   Session::SessionHandler(UserSession).new(Session.session),
+  Azu::Handler::Rescuer.new,
   # ... your other handlers
-] of HTTP::Handler
+] of HTTP::Handler, defaults: true)
 ```
 
 ## Use it in endpoints
