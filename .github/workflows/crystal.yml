@@ -4,7 +4,8 @@ name: Crystal CI
 # push can still break). Which jobs run follows the git diff of the push (see the `changes` job).
 on:
   push:
-    branches: [master]
+    # vintage/landing/**: the commit Vintage would land, pushed there to be tested first. Nothing is released from it.
+    branches: [master, "vintage/landing/**"]
   schedule:
     - cron: "41 5 * * *"
   workflow_dispatch:
@@ -33,11 +34,16 @@ jobs:
           EVENT: ${{ github.event_name }}
           BEFORE: ${{ github.event.before }}
           SHA: ${{ github.sha }}
+          REF: ${{ github.ref }}
         run: |
           code=false; docs=false; files=""
+          # A landing branch is new, so it has no `before`: what it changes is its difference from master.
+          case "$REF" in refs/heads/vintage/landing/*) BEFORE=master ;; esac
           if [ "$EVENT" = push ] && [ -n "${BEFORE//0/}" ]; then
             files=$(gh api --paginate "repos/$REPO/compare/$BEFORE...$SHA" --jq '.files[].filename') || files=""
           fi
+          # GitHub lists at most 300 files of a comparison: a longer list is incomplete, so everything runs.
+          [ "$(grep -c . <<< "$files")" -ge 300 ] && files=""
           if [ -z "$files" ]; then
             code=true; docs=true
           else
@@ -122,6 +128,21 @@ jobs:
       - name: Check the code blocks of the documentation compile
         run: crystal run scripts/check_docs.cr -- README.md UPGRADE.md $(find docs -name '*.md' | sort)
 
+  # The one check Vintage waits for before it lands a change ("Checks that must pass" in the repository's settings).
+  # It ends last, so a change cannot land after the quick jobs have passed and before the slow ones have reported.
+  # A job the diff skipped does not hold it back.
+  ci-passed:
+    name: ci-passed
+    needs: [changes, codacy-analysis-cli, test, docs]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every job passed or was skipped
+        env:
+          FAILED: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+        run: test "$FAILED" = false
+
   # Releasing tags the version and commits the bump to master, so only a push that changed code may do it. The
   # codacy job is not in `needs`: it does not gate releases. `test` is the whole matrix, so the release also waits for
   # the `latest` leg: when a new Crystal release breaks the specs, releases stop until it is fixed (deliberate).
@@ -133,6 +154,7 @@ jobs:
     needs: [changes, test, docs]
     if: >-
       github.event_name == 'push' &&
+      github.ref == 'refs/heads/master' &&
       needs.changes.outputs.code == 'true' &&
       !contains(github.event.head_commit.message, 'chore: bump version')
     permissions:
