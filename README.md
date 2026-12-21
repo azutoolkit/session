@@ -332,7 +332,7 @@ end
 
 ## Documentation
 
-Full documentation: [azutoolkit.github.io/azu/docs/session](https://azutoolkit.github.io/azu/docs/session/) (or see the `docs/` directory).
+Full documentation: [azutoolkit.org/docs/session](https://azutoolkit.org/docs/session/) (or see the `docs/` directory).
 
 - [Getting Started](docs/getting-started/quick-start.md)
 - [Configuration Guide](docs/configuration/basic.md)
