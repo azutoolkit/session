@@ -246,10 +246,10 @@ session.delete
 - Session analytics
 
 ### 2. Performance Improvements
-- Connection pooling optimization
 - Caching strategies
 - Batch operations
-- Compression for large sessions
+
+Connection pooling (`src/connection_pool.cr`) and compression of large sessions (`src/compression.cr`) are implemented.
 
 ## Dependencies
 
