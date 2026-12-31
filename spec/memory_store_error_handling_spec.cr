@@ -80,6 +80,22 @@ describe "MemoryStore Error Handling" do
     end
   end
 
+  describe "what is kept" do
+    it "lets go of sessions nobody comes back for, and of no live one" do
+      Session.config.timeout = 1.hour
+      store = Session::MemoryStore(UserSession).new
+      live = Array.new(100) { UserSession.new.tap { |visitor| store[visitor.session_id] = visitor } }
+      5_000.times do
+        visitor = UserSession.new
+        store[visitor.session_id] = visitor
+        visitor.expires_at = 1.minute.ago
+      end
+
+      store.sessions.size.should be <= Session::MemoryStore::SWEEP_THRESHOLD
+      live.each { |visitor| store[visitor.session_id].should be visitor }
+    end
+  end
+
   describe "Session Storage with Validation" do
     it "raises SessionValidationException for expired sessions" do
       # Create an expired session

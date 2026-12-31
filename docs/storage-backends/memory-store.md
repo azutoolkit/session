@@ -36,6 +36,9 @@ end
 
 ## Memory Management
 
+Expired sessions are removed by themselves as the store grows: at most half of the sessions it holds have expired (below
+256 it does not look). `cleanup_expired` removes them at once.
+
 ```crystal
 store = Session::MemoryStore(UserSession).new
 
@@ -54,4 +57,4 @@ puts "Expired: #{stats[:expired_sessions]}"
 
 - Sessions lost on restart
 - Not shared across servers
-- Memory grows with sessions
+- Memory grows with the sessions that are live

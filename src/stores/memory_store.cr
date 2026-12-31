@@ -4,6 +4,13 @@ module Session
     include QueryableStore(T)
     getter sessions : Hash(String, T)
 
+    # Expired sessions are removed when the store has grown to this many, and then each time it has doubled what was
+    # left. A visitor who never comes back is never looked up again, so nothing else would remove their session.
+    # At most half of what is kept has expired, and storing a session costs the same whatever the size.
+    SWEEP_THRESHOLD = 256
+
+    @sweep_at = SWEEP_THRESHOLD
+
     def initialize(@sessions : Hash(String, T) = Hash(String, T).new)
     end
 
@@ -63,6 +70,7 @@ module Session
         raise SessionValidationException.new("Cannot store expired session: #{key}")
       end
 
+      cleanup_expired if sessions.size >= @sweep_at
       sessions[key] = session
       session
     rescue ex : Session::SessionValidationException
@@ -92,10 +100,11 @@ module Session
       Log.warn { "Error while clearing sessions: #{ex.message}" }
     end
 
-    # Clean up expired sessions
+    # Clean up expired sessions (done by itself as the store grows)
     def cleanup_expired
       expired_keys = sessions.select { |_, session| !session.valid? }.keys
       expired_keys.each { |key| sessions.delete(key) }
+      @sweep_at = {SWEEP_THRESHOLD, sessions.size * 2}.max
       expired_keys.size
     rescue ex : Exception
       Log.warn { "Error while cleaning up expired sessions: #{ex.message}" }
